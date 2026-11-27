@@ -50,6 +50,8 @@ autoscaling:
   hpa:
     # -- Horizontal Pod Autoscaler - Maximum number of replicas, minimal number is `replicas` value
     max_replicas: 5
+    # -- Horizontal Pod Autoscaler - Scale-up stabilization window, seconds (a short spike, e.g. Pod startup, does not trigger scale-up)
+    scale_up_stabilization_window_seconds: 120
 
 # -- Service - Annotations - RPS per pod
 maxRatePerEndpoint: 10

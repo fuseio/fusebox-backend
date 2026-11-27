@@ -13,6 +13,10 @@ spec:
     name: accounts
   minReplicas: {{ .Values.replicas }}
   maxReplicas: {{ .Values.autoscaling.hpa.max_replicas }}
+  behavior:
+    scaleUp:
+      # Metrics must stay above target for the whole window before scaling up (ignores startup spikes)
+      stabilizationWindowSeconds: {{ .Values.autoscaling.hpa.scale_up_stabilization_window_seconds }}
   metrics:
 
     # CPU

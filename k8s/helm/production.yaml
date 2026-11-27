@@ -215,7 +215,7 @@ centrifugo:
   enabled: true
 
   # Replicas
-  replicas: 2
+  replicas: 1  # also HPA minReplicas
 
   # Affinity (zones)
   affinity:

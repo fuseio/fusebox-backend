@@ -4,7 +4,7 @@ metadata:
   name: {{ .Values.name }}
   namespace: {{ .Release.Namespace }}
   annotations:
-    networking.gke.io/certmap: {{ .Values.name }}-certmap
+    networking.gke.io/certmap: {{ .Values.certmap | default (printf "%s-certmap" .Values.name) }}
 spec:
   gatewayClassName: gke-l7-global-external-managed
   listeners:
@@ -24,6 +24,8 @@ spec:
           - kind: HTTPRoute
         namespaces:
           from: All
+  {{- with .Values.global_address }}
   addresses:
     - type: NamedAddress
-      value: {{ .Values.global_address }}
+      value: {{ . }}
+  {{- end }}

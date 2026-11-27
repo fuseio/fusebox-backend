@@ -5,5 +5,8 @@
 # -- Gateway API - Name
 name: ""
 
-# -- Gateway API - Global address
+# -- Gateway API - Certificate map name (default: "<name>-certmap")
+certmap: ""
+
+# -- Gateway API - Global address (reserved IP name); empty = no fixed address
 global_address: ""

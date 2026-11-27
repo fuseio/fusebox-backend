@@ -12,7 +12,7 @@ global:
   region: "europe-west1"
 
   # ClusterSecretStore name (should be created before apply)
-  clusterSecretStore: "google-cloud-secret-manager-store"
+  clusterSecretStore: "google-secret-manager"
 
   # DNS domain
   domain: "fuse.io"
@@ -22,6 +22,10 @@ global:
     repository: "fusebox"
     # Overrides the image tag whose default is the chart appVersion.
     tag: "latest"
+
+# - Post-upgrade health check (Helm hook Job + ConfigMap); disabled - not part of the live gke-prod release
+postUpgrade:
+  enabled: false
 
 # - Components
 accounts:
@@ -38,8 +42,8 @@ accounts:
   # Resources (requests & limits)
   resources:
     requests:
-      cpu: "250m"
-      memory: "500Mi"
+      cpu: "50m"
+      memory: "192Mi"
     limits:
       cpu: "250m"
       memory: "500Mi"
@@ -122,8 +126,8 @@ api:
   # Resources (requests & limits)
   resources:
     requests:
-      cpu: "500m"
-      memory: "1Gi"
+      cpu: "50m"
+      memory: "384Mi"
     limits:
       cpu: "500m"
       memory: "1Gi"
@@ -227,8 +231,8 @@ centrifugo:
   # Resources (requests & limits)
   resources:
     requests:
-      cpu: "500m"
-      memory: "1Gi"
+      cpu: "25m"
+      memory: "128Mi"
     limits:
       cpu: "500m"
       memory: "1Gi"
@@ -243,7 +247,10 @@ gateway-api:
   enabled: true
 
   name: "fusebox-lb"
-  global_address: "fusebox-lb"
+  # Certificate map attached to the Gateway
+  certmap: "fusebox-prod-lb-certmap"
+  # Empty = the Gateway gets an ephemeral IP (live gke-prod setup); the reserved "fusebox-lb" address is not used
+  global_address: ""
 
 network:
   enabled: true
@@ -259,11 +266,20 @@ network:
   # Resources (requests & limits)
   resources:
     requests:
-      cpu: "1000m"
-      memory: "2Gi"
+      cpu: "100m"
+      memory: "256Mi"
     limits:
       cpu: "1000m"
       memory: "2Gi"
+
+  # Probes (liveness & readiness)
+  probes:
+    timeoutSeconds: 5
+
+  # Vertical Pod Autoscaler (not installed in gke-prod)
+  autoscaling:
+    vpa:
+      enabled: false
 
   # ConfigMap
   configMap:
@@ -279,8 +295,8 @@ network:
     - rpc_url
     - unmarshal_auth_key
     - explorer_api_key
-    - blockscout_pro_api_key
     - coin_gecko_api_key
+    - blockscout_pro_api_key
 
 notifications:
   enabled: true
@@ -296,11 +312,16 @@ notifications:
   # Resources (requests & limits)
   resources:
     requests:
-      cpu: "1000m"
-      memory: "2Gi"
+      cpu: "100m"
+      memory: "500Mi"
     limits:
       cpu: "1000m"
       memory: "2Gi"
+
+  # Vertical Pod Autoscaler (not installed in gke-prod)
+  autoscaling:
+    vpa:
+      enabled: false
 
   # ConfigMap
   configMap:
@@ -308,6 +329,7 @@ notifications:
     chain_id: "122"
     max_blocks: "1500"
     timeout_interval: "20000"
+    blockscout_pro_api_url: "https://api.blockscout.com/122/api/v2"
     node_env: "production"
 
   # Secret (external; sensitive information; pulled from Google Cloud, Secret Manager)
@@ -388,11 +410,16 @@ smart-wallets:
   # Resources (requests & limits)
   resources:
     requests:
-      cpu: "500m"
-      memory: "1Gi"
+      cpu: "25m"
+      memory: "192Mi"
     limits:
       cpu: "500m"
       memory: "1Gi"
+
+  # Vertical Pod Autoscaler (not installed in gke-prod)
+  autoscaling:
+    vpa:
+      enabled: false
 
   # ConfigMap
   configMap:

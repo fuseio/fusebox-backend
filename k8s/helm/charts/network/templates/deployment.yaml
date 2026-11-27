@@ -89,7 +89,7 @@ spec:
               path: /network/health
               port: 5005
             initialDelaySeconds: 30
-            timeoutSeconds: 1
+            timeoutSeconds: {{ .Values.probes.timeoutSeconds }}
             periodSeconds: 15
             successThreshold: 1
             failureThreshold: 3
@@ -98,7 +98,7 @@ spec:
               path: /network/health
               port: 5005
             initialDelaySeconds: 30
-            timeoutSeconds: 1
+            timeoutSeconds: {{ .Values.probes.timeoutSeconds }}
             periodSeconds: 15
             successThreshold: 1
             failureThreshold: 3

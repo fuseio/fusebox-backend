@@ -48,6 +48,8 @@ resources:
 autoscaling:
   # -- Vertical Pod Autoscaler
   vpa:
+    # -- Vertical Pod Autoscaler - Create the VerticalPodAutoscaler object (requires VPA in the cluster)
+    enabled: true
     # -- Vertical Pod Autoscaler - Maximum number of CPU & Memory, minimal number is `resources.requests` values
     max_allowed:
       cpu: "2000m"

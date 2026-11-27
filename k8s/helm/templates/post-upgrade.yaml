@@ -1,3 +1,5 @@
+{{- $postUpgrade := .Values.postUpgrade | default dict }}
+{{- if ne (toString $postUpgrade.enabled) "false" }}
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -82,3 +84,4 @@ spec:
                 path: post-upgrade.py
               - key: requirements.txt
                 path: requirements.txt
+{{- end }}

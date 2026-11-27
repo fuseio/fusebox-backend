@@ -1,0 +1,42 @@
+# Backup of the original "fusebox-backend" Cloud Build trigger (europe-west1) with its
+# inline build config, as exported before the pipeline moved to cloudbuild.yaml (2026-11-27).
+# Build + push only, no deploy. Note: the push loop includes "relay", which is never built
+# (that push failed silently).
+#
+# Restore (replaces the current trigger definition):
+#   gcloud builds triggers import --source=k8s/cloudbuild-trigger.inline-legacy.yaml \
+#     --region=europe-west1 --project=fusebox-400604
+build:
+  steps:
+  - args:
+    - -c
+    - |
+      for component in accounts api  notifications network apps smart-wallets
+      do
+        docker build -t europe-west1-docker.pkg.dev/fusebox-400604/fusebox/$component:latest -t europe-west1-docker.pkg.dev/fusebox-400604/fusebox/$component:$SHORT_SHA -f ./apps/charge-$component-service/Dockerfile .
+      done
+    entrypoint: bash
+    env:
+    - NODE_ENV=production
+    id: Build
+    name: gcr.io/cloud-builders/docker
+  - args:
+    - -c
+    - |
+      for component in accounts api relay notifications network apps smart-wallets
+      do
+        docker push europe-west1-docker.pkg.dev/fusebox-400604/fusebox/$component:latest
+        docker push europe-west1-docker.pkg.dev/fusebox-400604/fusebox/$component:$SHORT_SHA
+      done
+    entrypoint: bash
+    id: Push
+    name: gcr.io/cloud-builders/docker
+  timeout: 1200s
+description: Build, Push Docker images to the Regestry
+id: 7bfedd2a-678d-4830-bd17-53906dec1068
+name: fusebox-backend
+repositoryEventConfig:
+  push:
+    branch: ^master$
+  repository: projects/fusebox-400604/locations/europe-west1/connections/fuseio/repositories/fusebox-backend
+  repositoryType: GITHUB

@@ -32,7 +32,7 @@ accounts:
   enabled: true
 
   # Replicas
-  replicas: 2
+  replicas: 1  # also HPA minReplicas
 
   # Affinity (zones)
   affinity:
@@ -116,7 +116,7 @@ api:
   enabled: true
 
   # Replicas
-  replicas: 2
+  replicas: 1  # also HPA minReplicas
 
   # Affinity (zones)
   affinity:
@@ -273,8 +273,15 @@ network:
       memory: "2Gi"
 
   # Probes (liveness & readiness)
+  # Tolerant: /network/health is trivial, timeouts come from a busy event loop, not a dead process.
+  # Liveness restarts after ~2 min of failures (6 x 20s); readiness drops the Pod after ~1 min (3 x 20s).
   probes:
-    timeoutSeconds: 5
+    timeoutSeconds: 10
+    periodSeconds: 20
+    liveness:
+      failureThreshold: 6
+    readiness:
+      failureThreshold: 3
 
   # Vertical Pod Autoscaler (not installed in gke-prod)
   autoscaling:

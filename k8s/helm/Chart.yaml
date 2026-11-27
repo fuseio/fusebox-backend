@@ -45,3 +45,5 @@ dependencies:
     condition: gateway-api.enabled
   - name: skandha
     condition: skandha.enabled
+  - name: smart-wallets
+    condition: smart-wallets.enabled

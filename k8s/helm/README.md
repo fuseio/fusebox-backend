@@ -23,3 +23,24 @@
 ## Configuration
 
  Configuration for each Helm sub - chart provided in `charts/{component_name}` folder.
+
+## CI/CD (Cloud Build, gke-prod)
+
+ Pipeline config: [`cloudbuild.yaml`](../../cloudbuild.yaml) (trigger `fusebox-backend`, europe-west1, push to `master`).
+
+ 1. **Build / Push** – images `europe-west1-docker.pkg.dev/fusebox-400604/fusebox/<component>` tagged `latest` and `$SHORT_SHA`.
+ 2. **Deploy** – [`k8s/helm-deploy.sh`](../helm-deploy.sh) upgrades release `fusebox-backend` (namespace `fusebox`) with this chart and `production.yaml`,
+    **one component per `helm upgrade --wait`** (order: `_DEPLOY_COMPONENTS`), so services never restart all at once.
+    Components not rolled yet keep their live tag. On any failure the release is rolled back to the revision it started from.
+
+ Per-component image tag: `<component>.image.tag` (falls back to `global.image.tag`).
+
+ Server-side dry run of the deploy (no changes in the cluster; needs bash >= 4, on macOS use Homebrew bash):
+
+ ```bash
+ DRY_RUN=1 IMAGE_TAG=<short-sha> DEPLOY_COMPONENTS="network notifications smart-wallets api accounts" \
+   HELM_RELEASE=fusebox-backend HELM_NAMESPACE=fusebox /opt/homebrew/bin/bash k8s/helm-deploy.sh
+ ```
+
+ Manual `helm upgrade -f production.yaml` without `--set-string <component>.image.tag=...` switches every service back to `:latest`
+ (restarting all of them at once); prefer the script.

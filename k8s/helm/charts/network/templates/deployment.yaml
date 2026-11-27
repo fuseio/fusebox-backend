@@ -39,7 +39,7 @@ spec:
                 {{- end }}
       containers:
         - name: network
-          image: "{{ .Values.global.region }}-docker.pkg.dev/{{ .Values.global.project_id }}/{{ .Values.global.image.repository }}/network:{{ .Values.global.image.tag }}"
+          image: "{{ .Values.global.region }}-docker.pkg.dev/{{ .Values.global.project_id }}/{{ .Values.global.image.repository }}/network:{{ (.Values.image).tag | default .Values.global.image.tag }}"
           imagePullPolicy: Always
           env:
 
@@ -88,20 +88,20 @@ spec:
             httpGet:
               path: /network/health
               port: 5005
-            initialDelaySeconds: 30
+            initialDelaySeconds: {{ .Values.probes.initialDelaySeconds }}
             timeoutSeconds: {{ .Values.probes.timeoutSeconds }}
-            periodSeconds: 15
+            periodSeconds: {{ .Values.probes.periodSeconds }}
             successThreshold: 1
-            failureThreshold: 3
+            failureThreshold: {{ .Values.probes.liveness.failureThreshold }}
           readinessProbe:
             httpGet:
               path: /network/health
               port: 5005
-            initialDelaySeconds: 30
+            initialDelaySeconds: {{ .Values.probes.initialDelaySeconds }}
             timeoutSeconds: {{ .Values.probes.timeoutSeconds }}
-            periodSeconds: 15
+            periodSeconds: {{ .Values.probes.periodSeconds }}
             successThreshold: 1
-            failureThreshold: 3
+            failureThreshold: {{ .Values.probes.readiness.failureThreshold }}
           
           # Resources
           resources:

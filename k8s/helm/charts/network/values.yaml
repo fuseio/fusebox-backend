@@ -48,6 +48,16 @@ resources:
 probes:
   # -- Probe timeout in seconds
   timeoutSeconds: 1
+  # -- Delay before the first probe, seconds
+  initialDelaySeconds: 30
+  # -- Probe interval, seconds
+  periodSeconds: 15
+  liveness:
+    # -- Consecutive failures before the container is restarted
+    failureThreshold: 3
+  readiness:
+    # -- Consecutive failures before the Pod is removed from Service endpoints
+    failureThreshold: 3
 
 # Autoscaling
 autoscaling:

@@ -1,0 +1,85 @@
+# Cloud Build pipeline for fusebox-backend.
+# Trigger: "fusebox-backend" (europe-west1), push to master.
+# Builds and pushes images tagged :latest and :$SHORT_SHA, then upgrades the
+# Helm release in gke-prod one component at a time (see k8s/helm-deploy.sh).
+#
+# Manual run (SHORT_SHA is only set automatically for triggered builds):
+#   gcloud builds submit --region=europe-west1 --project=fusebox-400604 \
+#     --config=cloudbuild.yaml --substitutions=SHORT_SHA=$(git rev-parse --short HEAD) .
+
+substitutions:
+  _REGISTRY: europe-west1-docker.pkg.dev/fusebox-400604/fusebox
+  _BUILD_COMPONENTS: accounts api notifications network smart-wallets
+  # Rollout order; must be subcharts enabled in k8s/helm/production.yaml.
+  _DEPLOY_COMPONENTS: network notifications smart-wallets api accounts
+  _GKE_PROJECT: fusebox-400604
+  _GKE_CLUSTER: gke-prod
+  _GKE_LOCATION: europe-west1-b
+  _HELM_RELEASE: fusebox-backend
+  _HELM_NAMESPACE: fusebox
+  _HELM_VERSION: v4.2.4
+  _HELM_SHA256: c306b46f719b0a4da32d0f78ee21bf90ce8d602f15b22ab753f0674d1670a7f3
+
+timeout: 3600s
+
+steps:
+  - id: Build
+    name: gcr.io/cloud-builders/docker
+    entrypoint: bash
+    env:
+      - NODE_ENV=production
+      - REGISTRY=${_REGISTRY}
+      - COMPONENTS=${_BUILD_COMPONENTS}
+      - TAG=${SHORT_SHA}
+    args:
+      - -euo
+      - pipefail
+      - -c
+      - |
+        [[ -n "$$TAG" ]] || { echo "SHORT_SHA is empty" >&2; exit 1; }
+        for component in $$COMPONENTS; do
+          docker build \
+            -t "$$REGISTRY/$$component:latest" \
+            -t "$$REGISTRY/$$component:$$TAG" \
+            -f "./apps/charge-$$component-service/Dockerfile" .
+        done
+
+  - id: Push
+    name: gcr.io/cloud-builders/docker
+    entrypoint: bash
+    env:
+      - REGISTRY=${_REGISTRY}
+      - COMPONENTS=${_BUILD_COMPONENTS}
+      - TAG=${SHORT_SHA}
+    args:
+      - -euo
+      - pipefail
+      - -c
+      - |
+        for component in $$COMPONENTS; do
+          docker push "$$REGISTRY/$$component:$$TAG"
+          docker push "$$REGISTRY/$$component:latest"
+        done
+
+  - id: Deploy
+    name: gcr.io/google.com/cloudsdktool/google-cloud-cli:593.0.0
+    entrypoint: bash
+    # Must exceed 5 components x HELM_TIMEOUT + one rollback (6 x 5m), so Cloud Build
+    # never kills helm mid-upgrade and leaves the release in pending-upgrade.
+    timeout: 2400s
+    env:
+      - HELM_TIMEOUT=5m
+      - IMAGE_TAG=${SHORT_SHA}
+      - DEPLOY_COMPONENTS=${_DEPLOY_COMPONENTS}
+      - GKE_PROJECT=${_GKE_PROJECT}
+      - GKE_CLUSTER=${_GKE_CLUSTER}
+      - GKE_LOCATION=${_GKE_LOCATION}
+      - HELM_RELEASE=${_HELM_RELEASE}
+      - HELM_NAMESPACE=${_HELM_NAMESPACE}
+      - HELM_VERSION=${_HELM_VERSION}
+      - HELM_SHA256=${_HELM_SHA256}
+      - BUILD_ID=${BUILD_ID}
+      - CHART_DIR=k8s/helm
+      - VALUES_FILE=k8s/helm/production.yaml
+    args:
+      - k8s/helm-deploy.sh

@@ -1,4 +1,7 @@
 export const operatorJwtString = 'operator_jwt_strategy'
+export const operatorTokenIssuer = 'fusebox-accounts'
+export const operatorAccessTokenAudience = 'fusebox-operator-access'
+export const operatorRefreshTokenAudience = 'fusebox-operator-refresh'
 export const operatorWalletModelString = 'OPERATOR_WALLET_MODEL'
 export const operatorRefreshTokenModelString = 'OPERATOR_REFRESH_TOKEN_MODEL'
 export const operatorInvoiceModelString = 'OPERATOR_INVOICE_MODEL'

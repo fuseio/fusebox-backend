@@ -3,8 +3,10 @@ import { PassportStrategy } from '@nestjs/passport'
 import { ExtractJwt, Strategy } from 'passport-jwt'
 import { passportJwtSecret } from 'jwks-rsa'
 
+export const accountsAuth0JwtStrategy = 'accounts-auth0-jwt'
+
 @Injectable()
-export class JwtStrategy extends PassportStrategy(Strategy) {
+export class JwtStrategy extends PassportStrategy(Strategy, accountsAuth0JwtStrategy) {
   constructor () {
     super({
       secretOrKeyProvider: passportJwtSecret({

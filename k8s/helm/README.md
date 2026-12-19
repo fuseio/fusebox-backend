@@ -38,7 +38,7 @@
  Server-side dry run of the deploy (no changes in the cluster; needs bash >= 4, on macOS use Homebrew bash):
 
  ```bash
- DRY_RUN=1 IMAGE_TAG=<short-sha> DEPLOY_COMPONENTS="network notifications smart-wallets api accounts" \
+ DRY_RUN=1 IMAGE_TAG=<short-sha> DEPLOY_COMPONENTS="accounts network notifications smart-wallets api" \
    HELM_RELEASE=fusebox-backend HELM_NAMESPACE=fusebox /opt/homebrew/bin/bash k8s/helm-deploy.sh
  ```
 

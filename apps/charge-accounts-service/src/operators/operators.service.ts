@@ -10,7 +10,7 @@ import etherspotWalletFactoryAbi from '@app/accounts-service/operators/abi/Ether
 import { ConfigService } from '@nestjs/config'
 import { CreateOperatorUserDto } from '@app/accounts-service/operators/dto/create-operator-user.dto'
 import { OperatorWallet } from '@app/accounts-service/operators/interfaces/operator-wallet.interface'
-import { operatorWalletModelString, operatorRefreshTokenModelString, operatorInvoiceModelString, operatorCheckoutModelString, chargeBridgeModelString } from '@app/accounts-service/operators/operators.constants'
+import { operatorWalletModelString, operatorRefreshTokenModelString, operatorInvoiceModelString, operatorCheckoutModelString, chargeBridgeModelString, operatorAccessTokenAudience, operatorRefreshTokenAudience, operatorTokenIssuer } from '@app/accounts-service/operators/operators.constants'
 import { Model, ObjectId } from 'mongoose'
 import { WebhookEvent } from '@app/apps-service/payments/interfaces/webhook-event.interface'
 import { ProjectsService } from '@app/accounts-service/projects/projects.service'
@@ -577,10 +577,13 @@ export class OperatorsService {
       const verifiedRefreshToken = this.jwtService.verify(
         token,
         {
-          secret: this.configService.get('OPERATOR_REFRESH_JWT_SECRET')
+          secret: this.configService.getOrThrow<string>('OPERATOR_REFRESH_JWT_SECRET'),
+          algorithms: ['HS256'],
+          issuer: operatorTokenIssuer,
+          audience: operatorRefreshTokenAudience
         }
       )
-      if (!verifiedRefreshToken) {
+      if (typeof verifiedRefreshToken?.sub !== 'string' || !verifiedRefreshToken.sub || typeof verifiedRefreshToken.exp !== 'number') {
         throw new HttpException('Refresh token verification failed', HttpStatus.UNAUTHORIZED)
       }
 
@@ -632,7 +635,10 @@ export class OperatorsService {
         sub: auth0Id
       },
       {
-        secret: this.configService.get('SMART_WALLETS_JWT_SECRET'),
+        secret: this.configService.getOrThrow<string>('OPERATOR_ACCESS_JWT_SECRET'),
+        algorithm: 'HS256',
+        issuer: operatorTokenIssuer,
+        audience: operatorAccessTokenAudience,
         expiresIn: tenMinutesInSeconds
       }
     )
@@ -641,7 +647,10 @@ export class OperatorsService {
         sub: auth0Id
       },
       {
-        secret: this.configService.get('OPERATOR_REFRESH_JWT_SECRET'),
+        secret: this.configService.getOrThrow<string>('OPERATOR_REFRESH_JWT_SECRET'),
+        algorithm: 'HS256',
+        issuer: operatorTokenIssuer,
+        audience: operatorRefreshTokenAudience,
         expiresIn: oneDayInSeconds
       }
     )

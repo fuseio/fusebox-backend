@@ -11,7 +11,7 @@ accounts-service:
     refreshInterval: "15s"
     secretKey:
       - MONGO_URI
-      - SMART_WALLETS_JWT_SECRET
+      - OPERATOR_ACCESS_JWT_SECRET
       - PAYMASTER_FUNDER_PRIVATE_KEY
       - PAYMASTER_FUNDER_API_SECRET_KEY
       - AMPLITUDE_API_KEY

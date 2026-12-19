@@ -11,7 +11,8 @@ substitutions:
   _REGISTRY: europe-west1-docker.pkg.dev/fusebox-400604/fusebox
   _BUILD_COMPONENTS: accounts api notifications network smart-wallets
   # Rollout order; must be subcharts enabled in k8s/helm/production.yaml.
-  _DEPLOY_COMPONENTS: network notifications smart-wallets api accounts
+  # Accounts must receive its new image in the same upgrade that removes the legacy JWT variable.
+  _DEPLOY_COMPONENTS: accounts network notifications smart-wallets api
   _GKE_PROJECT: fusebox-400604
   _GKE_CLUSTER: gke-prod
   _GKE_LOCATION: europe-west1-b

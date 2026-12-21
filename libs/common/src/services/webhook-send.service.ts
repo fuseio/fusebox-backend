@@ -9,8 +9,9 @@ import { parseWebhookUrl, publicWebhookLookup, UNSAFE_WEBHOOK_DESTINATION, Unsaf
 @Injectable()
 export default class WebhookSendService {
   private readonly logger = new Logger(WebhookSendService.name)
-  private readonly httpAgent = new HttpAgent({ lookup: publicWebhookLookup })
-  private readonly httpsAgent = new HttpsAgent({ lookup: publicWebhookLookup })
+  // Match the Node global agents' connection reuse while validating every new socket.
+  private readonly httpAgent = new HttpAgent({ lookup: publicWebhookLookup, keepAlive: true, timeout: 5000 })
+  private readonly httpsAgent = new HttpsAgent({ lookup: publicWebhookLookup, keepAlive: true, timeout: 5000 })
 
   constructor (
     private readonly httpService: HttpService

@@ -20,8 +20,8 @@ describe('WebhookSendService SSRF protection', () => {
       data: { txHash: 'test', projectId: 'test', direction: 'incoming', addressType: 'Wallet-Address' },
       maxRedirects: 0,
       proxy: false,
-      httpAgent: expect.anything(),
-      httpsAgent: expect.anything()
+      httpAgent: expect.objectContaining({ keepAlive: true, options: expect.objectContaining({ timeout: 5000 }) }),
+      httpsAgent: expect.objectContaining({ keepAlive: true, options: expect.objectContaining({ timeout: 5000 }) })
     }))
   })
 

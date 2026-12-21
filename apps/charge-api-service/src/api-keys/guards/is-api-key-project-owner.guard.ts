@@ -16,18 +16,33 @@ export class IsApiKeyProjectMatchGuard implements CanActivate {
     const { params }: { params: {projectId: string, webhookId: string } } = request
     const { body } : { body: { projectId: string, webhookId: string } } = request
 
-    let projectId = params?.projectId || body?.projectId
+    if (typeof query?.apiKey !== 'string' || !query.apiKey) return false
 
-    if (isEmpty(projectId)) {
-      const webhookId = params?.webhookId || body?.webhookId
+    const projectIds = [params?.projectId, body?.projectId].filter(id => id !== undefined)
+    const webhookIds = [params?.webhookId, body?.webhookId].filter(id => id !== undefined)
+    if ([...projectIds, ...webhookIds].some(id => typeof id !== 'string' || !/^[a-f0-9]{24}$/i.test(id))) {
+      return false
+    }
+    if (new Set(projectIds.map(id => id.toLowerCase())).size > 1 || new Set(webhookIds.map(id => id.toLowerCase())).size > 1) {
+      return false
+    }
+
+    let projectId = projectIds[0]?.toLowerCase()
+    const webhookId = webhookIds[0]
+    if (webhookId) {
       const webhook = await this.notificationService.getWebhook(webhookId)
 
-      if (isEmpty(webhook)) {
+      if (!webhook?.projectId) {
         return false
       }
-
-      projectId = webhook?.projectId
+      const ownerProjectId = String(webhook.projectId).toLowerCase()
+      if (projectId && projectId !== ownerProjectId) {
+        return false
+      }
+      projectId = ownerProjectId
     }
+
+    if (!projectId) return false
 
     const projectApiKey = await this.apiKeysService.findOne({
       publicKey: query?.apiKey,

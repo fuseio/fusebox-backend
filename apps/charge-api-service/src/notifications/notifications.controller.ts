@@ -1,7 +1,7 @@
 import { NotificationsService } from '@app/api-service/notifications/notifications.service'
 import { CreateWebhookDto } from '@app/notifications-service/webhooks/dto/create-webhook.dto'
 import { UpdateWebhookDto } from '@app/notifications-service/webhooks/dto/update-webhook.dto'
-import { Body, Controller, Delete, Get, Param, Post, Put, UseGuards } from '@nestjs/common'
+import { Body, Controller, Delete, Get, Param, Post, Put, UseGuards, UsePipes, ValidationPipe } from '@nestjs/common'
 import { IsValidApiKeysGuard } from '@app/api-service/api-keys/guards/is-valid-api-keys.guard'
 import { IsApiKeyProjectMatchGuard } from '@app/api-service/api-keys/guards/is-api-key-project-owner.guard'
 import { CreateWebhookAddressesDto } from '@app/notifications-service/webhooks/dto/create-webhook-addresses.dto'
@@ -13,6 +13,7 @@ import { UpdateWebhook } from '@app/notifications-service/webhooks/entities/upda
 @ApiTags('Webhooks')
 @UseGuards(IsApiKeyProjectMatchGuard)
 @UseGuards(IsValidApiKeysGuard)
+@UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
 @Controller('v0/notifications')
 export class NotificationsController {
   constructor (private readonly notificationsService: NotificationsService) { }

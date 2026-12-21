@@ -2,17 +2,22 @@ import { HttpService } from '@nestjs/axios'
 import { HttpException, Injectable, Logger } from '@nestjs/common'
 import { catchError, lastValueFrom, map } from 'rxjs'
 import { AxiosRequestConfig, AxiosResponse } from 'axios'
+import { Agent as HttpAgent } from 'node:http'
+import { Agent as HttpsAgent } from 'node:https'
+import { parseWebhookUrl, publicWebhookLookup, UNSAFE_WEBHOOK_DESTINATION, UnsafeWebhookDestinationException } from './webhook-destination'
 
 @Injectable()
 export default class WebhookSendService {
   private readonly logger = new Logger(WebhookSendService.name)
+  private readonly httpAgent = new HttpAgent({ lookup: publicWebhookLookup })
+  private readonly httpsAgent = new HttpsAgent({ lookup: publicWebhookLookup })
 
   constructor (
     private readonly httpService: HttpService
   ) { }
 
   async sendData (webhookEvent: any, externalWebHookUrl?: string) {
-    const webhookUrl = externalWebHookUrl || webhookEvent.webhook.webhookUrl
+    const webhookUrl = parseWebhookUrl(externalWebHookUrl || webhookEvent.webhook.webhookUrl).href
 
     const postBody = externalWebHookUrl
       ? webhookEvent
@@ -32,7 +37,12 @@ export default class WebhookSendService {
       url: webhookUrl,
       data: postBody,
       headers,
-      timeout: 3000
+      timeout: 3000,
+      // A redirect or an implicit proxy could bypass the destination checked by the agent.
+      maxRedirects: 0,
+      proxy: false,
+      httpAgent: this.httpAgent,
+      httpsAgent: this.httpsAgent
     }
 
     return lastValueFrom(this.httpService
@@ -47,6 +57,9 @@ export default class WebhookSendService {
       )
       .pipe(
         catchError(e => {
+          if (e?.code === UNSAFE_WEBHOOK_DESTINATION) {
+            throw new UnsafeWebhookDestinationException()
+          }
           const errorReason = e?.response?.data?.error ||
             e?.response?.data?.errors?.message || ''
 

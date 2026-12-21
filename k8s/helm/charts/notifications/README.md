@@ -1,6 +1,6 @@
 # notifications
 
-![Version: 0.1.0](https://img.shields.io/badge/Version-0.1.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.1.0](https://img.shields.io/badge/AppVersion-0.1.0-informational?style=flat-square)
+![Version: 0.1.1](https://img.shields.io/badge/Version-0.1.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.1.0](https://img.shields.io/badge/AppVersion-0.1.0-informational?style=flat-square)
 
 A Helm chart for Kubernetes related notifications component
 
@@ -9,8 +9,11 @@ A Helm chart for Kubernetes related notifications component
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | affinity | object | `{"zones":["a"]}` | Affinity (available region zones) |
-| autoscaling.vpa | object | `{"max_allowed":{"cpu":"2000m","memory":"4Gi"}}` | Vertical Pod Autoscaler |
+| autoscaling.vpa | object | `{"enabled":true,"max_allowed":{"cpu":"2000m","memory":"4Gi"}}` | Vertical Pod Autoscaler |
+| autoscaling.vpa.enabled | bool | `true` | Vertical Pod Autoscaler - Create the VerticalPodAutoscaler object (requires VPA in the cluster) |
 | autoscaling.vpa.max_allowed | object | `{"cpu":"2000m","memory":"4Gi"}` | Vertical Pod Autoscaler - Maximum number of CPU & Memory, minimal number is `resources.requests` values |
+| callbackAuth | object | `{"enabled":false,"paymasterWebhookId":""}` | Enable signed first-party callbacks using the shared Google Secret Manager key. |
+| callbackAuth.paymasterWebhookId | string | `""` | Paymaster webhook ID (non-sensitive identifier). |
 | configMap.chain_id | string | `""` | Chain ID |
 | configMap.max_blocks | string | `""` | Max blocks |
 | configMap.network_name | string | `""` | Network name |

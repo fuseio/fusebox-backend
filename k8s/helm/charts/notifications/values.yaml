@@ -72,3 +72,9 @@ secret:
   - smart_wallets_jwt_secret
   - rpc_url
   - full_archive_rpc_url
+
+# -- Enable signed first-party callbacks using the shared Google Secret Manager key.
+callbackAuth:
+  enabled: false
+  # -- Paymaster webhook ID (non-sensitive identifier).
+  paymasterWebhookId: ""

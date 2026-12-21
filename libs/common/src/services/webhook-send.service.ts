@@ -4,6 +4,7 @@ import { catchError, lastValueFrom, map } from 'rxjs'
 import { AxiosRequestConfig, AxiosResponse } from 'axios'
 import { Agent as HttpAgent } from 'node:http'
 import { Agent as HttpsAgent } from 'node:https'
+import { callbackHeaders, getCallbackPurpose } from './webhook-callback-auth'
 import { parseWebhookUrl, publicWebhookLookup, UNSAFE_WEBHOOK_DESTINATION, UnsafeWebhookDestinationException } from './webhook-destination'
 
 @Injectable()
@@ -33,10 +34,14 @@ export default class WebhookSendService {
       'Content-Type': 'application/json'
     }
 
+    const purpose = getCallbackPurpose(webhookUrl, externalWebHookUrl ? undefined : webhookEvent.webhook, webhookEvent.projectId)
+    const data = purpose ? JSON.stringify(postBody) : postBody
+    if (purpose) Object.assign(headers, callbackHeaders(purpose, data))
+
     const requestConfig: AxiosRequestConfig = {
       method: 'post',
       url: webhookUrl,
-      data: postBody,
+      data,
       headers,
       timeout: 3000,
       // A redirect or an implicit proxy could bypass the destination checked by the agent.

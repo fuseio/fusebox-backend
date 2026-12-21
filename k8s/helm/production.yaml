@@ -31,6 +31,9 @@ postUpgrade:
 accounts:
   enabled: true
 
+  callbackAuth:
+    enabled: true
+
   # Replicas
   replicas: 1  # also HPA minReplicas
 
@@ -114,6 +117,9 @@ amplitude:
 
 api:
   enabled: true
+
+  callbackAuth:
+    enabled: true
 
   # Replicas
   replicas: 1  # also HPA minReplicas
@@ -307,6 +313,10 @@ network:
 
 notifications:
   enabled: true
+
+  callbackAuth:
+    enabled: true
+    paymasterWebhookId: "65c4ba66394c8d9c3e4801ff"
 
   # Replicas
   replicas: 1

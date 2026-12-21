@@ -1,6 +1,6 @@
 # api
 
-![Version: 0.1.0](https://img.shields.io/badge/Version-0.1.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.1.0](https://img.shields.io/badge/AppVersion-0.1.0-informational?style=flat-square)
+![Version: 0.1.1](https://img.shields.io/badge/Version-0.1.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.1.0](https://img.shields.io/badge/AppVersion-0.1.0-informational?style=flat-square)
 
 A Helm chart for Kubernetes related api component
 
@@ -9,12 +9,15 @@ A Helm chart for Kubernetes related api component
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | affinity | object | `{"zones":["a"]}` | Affinity (available region zones) |
-| autoscaling.hpa | object | `{"max_replicas":5}` | Horizontal Pod Autoscaler |
+| autoscaling.hpa | object | `{"max_replicas":5,"scale_up_stabilization_window_seconds":120}` | Horizontal Pod Autoscaler |
 | autoscaling.hpa.max_replicas | int | `5` | Horizontal Pod Autoscaler - Maximum number of replicas, minimal number is `replicas` value |
+| autoscaling.hpa.scale_up_stabilization_window_seconds | int | `120` | Horizontal Pod Autoscaler - Scale-up stabilization window, seconds (a short spike, e.g. Pod startup, does not trigger scale-up) |
+| callbackAuth | object | `{"enabled":false}` | Enable signed first-party callbacks using the shared Google Secret Manager key. |
 | configMap.bundler_api_sandbox_url | string | `""` | Bundler - API Sandbox URL |
 | configMap.explorer_api_url | string | `""` | BlockScout API URL |
 | configMap.legacy_fuse_admin_api_url | string | `""` | Legacy - Fuse admin API URL |
 | configMap.legacy_fuse_wallet_api_url | string | `""` | Legacy - Fuse wallet API URL |
+| configMap.node_env | string | `""` | Node environment |
 | configMap.qa_mode | string | `""` | QA mode ('true' or 'false') |
 | configMap.spark_rpc_url | string | `""` | RPC URL - Spark |
 | configMap.voltage_router_api_url | string | `""` | Voltage router API URL |

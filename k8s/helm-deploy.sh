@@ -72,11 +72,25 @@ log "Release ${HELM_RELEASE} at revision ${start_rev}; rolling out tag ${IMAGE_T
 
 # Tags currently running, so components not yet rolled stay where they are.
 declare -A TAGS
+declare -A CALLBACK_AUTH_PENDING
 for c in ${DEPLOY_COMPONENTS}; do
   image="$(kubectl -n "${HELM_NAMESPACE}" get deployment "${c}" \
     -o jsonpath='{.spec.template.spec.containers[0].image}' 2>/dev/null || true)"
   TAGS[$c]="${image##*:}"
   [[ -n "${image}" ]] || TAGS[$c]="${IMAGE_TAG}"  # not deployed yet
+  # On the first signed-callback rollout, avoid changing the receiver pod
+  # template until its new image is selected. Existing deployments already
+  # using signatures must keep them enabled on subsequent rollouts.
+  case "$c" in
+    notifications|accounts|api)
+      env_names="$(kubectl -n "${HELM_NAMESPACE}" get deployment "$c" \
+        -o jsonpath='{.spec.template.spec.containers[0].env[*].name}')" \
+        || die "Unable to inspect callback authentication on ${c}"
+      if [[ " ${env_names} " != *" WEBHOOK_CALLBACK_SIGNING_SECRET "* ]]; then
+        CALLBACK_AUTH_PENDING[$c]=1
+      fi
+      ;;
+  esac
   log "  ${c}: ${TAGS[$c]}"
 done
 
@@ -93,11 +107,15 @@ step=0
 for c in "${components[@]}"; do
   step=$((step + 1))
   TAGS[$c]="${IMAGE_TAG}"
+  unset 'CALLBACK_AUTH_PENDING[$c]'
 
   # --set-string: a short SHA such as 1234567 or 12e4567 must stay a string.
   set_args=()
   for x in "${components[@]}"; do
     set_args+=(--set-string "${x}.image.tag=${TAGS[$x]}")
+    if [[ "${CALLBACK_AUTH_PENDING[$x]:-}" == 1 ]]; then
+      set_args+=(--set "${x}.callbackAuth.enabled=false")
+    fi
   done
 
   log "[${step}/${total}] ${c} -> ${IMAGE_TAG}"

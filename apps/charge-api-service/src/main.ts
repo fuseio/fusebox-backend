@@ -8,7 +8,7 @@ import { apiServiceLoggerContext } from '@app/common/constants/microservices.con
 import { setupSwagger } from './common/utils/swagger/setup-swagger'
 
 async function bootstrap () {
-  const app = await NestFactory.create(ChargeApiServiceModule)
+  const app = await NestFactory.create(ChargeApiServiceModule, { rawBody: true })
 
   const microServiceOptions: TcpOptions = tcpServer(process.env.API_HOST, process.env.API_TCP_PORT)
   app.setGlobalPrefix('api')

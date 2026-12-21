@@ -121,6 +121,14 @@ spec:
                   key: {{ . }}
             {{- end }}
 
+            {{- if .Values.callbackAuth.enabled }}
+            - name: WEBHOOK_CALLBACK_SIGNING_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: api
+                  key: webhook_callback_signing_secret
+            {{- end }}
+
           # Ports
           ports:
             - containerPort: 5002

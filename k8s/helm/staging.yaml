@@ -27,6 +27,9 @@ global:
 accounts:
   enabled: true
 
+  callbackAuth:
+    enabled: true
+
   # Replicas
   replicas: 1
 
@@ -109,6 +112,9 @@ amplitude:
 
 api:
   enabled: true
+
+  callbackAuth:
+    enabled: true
 
   # Replicas
   replicas: 1
@@ -284,6 +290,10 @@ network:
 
 notifications:
   enabled: true
+
+  callbackAuth:
+    enabled: true
+    paymasterWebhookId: "65bbbc63fc2f925de8e1a561"
 
   # Replicas
   replicas: 1

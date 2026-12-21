@@ -11,7 +11,7 @@ import cookieParser from 'cookie-parser'
 import { ConfigService } from '@nestjs/config'
 
 async function bootstrap () {
-  const app = await NestFactory.create(AccountsModule)
+  const app = await NestFactory.create(AccountsModule, { rawBody: true })
   const configService = app.get(ConfigService)
   const consoleDappFuseOrVercelUrl = /^https:\/\/console[-.a-zA-Z0-9]*\.(fuse\.io|vercel\.app)$/
 

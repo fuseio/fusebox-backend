@@ -86,6 +86,25 @@ spec:
                   key: {{ . }}
             {{- end }}
 
+            {{- if .Values.callbackAuth.enabled }}
+            - name: WEBHOOK_CALLBACK_SIGNING_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: notifications
+                  key: webhook_callback_signing_secret
+            - name: INCOMING_TOKEN_TRANSFERS_WEBHOOK_ID
+              valueFrom:
+                secretKeyRef:
+                  name: notifications
+                  key: incoming_token_transfers_webhook_id
+            - name: PAYMASTER_FUNDER_WEBHOOK_ID
+              value: {{ required "callbackAuth.paymasterWebhookId is required" .Values.callbackAuth.paymasterWebhookId | quote }}
+            - name: TOKEN_TRANSFERS_CALLBACK_URL
+              value: "https://api.{{ .Values.global.domain }}/api/v2/smart-wallets/token-transfers"
+            - name: PAYMASTER_FUND_CALLBACK_URL
+              value: "https://accounts.{{ .Values.global.domain }}/accounts/v1/operators/webhook/fund"
+            {{- end }}
+
           # Ports
           ports:
             - containerPort: 5004

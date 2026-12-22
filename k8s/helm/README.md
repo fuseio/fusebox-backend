@@ -32,13 +32,15 @@
  2. **Deploy** – [`k8s/helm-deploy.sh`](../helm-deploy.sh) upgrades release `fusebox-backend` (namespace `fusebox`) with this chart and `production.yaml`,
     **one component per `helm upgrade --wait`** (order: `_DEPLOY_COMPONENTS`), so services never restart all at once.
     Components not rolled yet keep their live tag. On any failure the release is rolled back to the revision it started from.
+    The notifications sender must roll before the accounts and API callback receivers when introducing HMAC authentication.
+    Provision `<namespace>-webhook-callback-signing-secret` in Google Secret Manager before the deployment.
 
  Per-component image tag: `<component>.image.tag` (falls back to `global.image.tag`).
 
  Server-side dry run of the deploy (no changes in the cluster; needs bash >= 4, on macOS use Homebrew bash):
 
  ```bash
- DRY_RUN=1 IMAGE_TAG=<short-sha> DEPLOY_COMPONENTS="accounts network notifications smart-wallets api" \
+ DRY_RUN=1 IMAGE_TAG=<short-sha> DEPLOY_COMPONENTS="notifications accounts network smart-wallets api" \
    HELM_RELEASE=fusebox-backend HELM_NAMESPACE=fusebox /opt/homebrew/bin/bash k8s/helm-deploy.sh
  ```
 

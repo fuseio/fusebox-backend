@@ -1,6 +1,6 @@
 # accounts
 
-![Version: 0.1.1](https://img.shields.io/badge/Version-0.1.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.1.0](https://img.shields.io/badge/AppVersion-0.1.0-informational?style=flat-square)
+![Version: 0.1.2](https://img.shields.io/badge/Version-0.1.2-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.1.0](https://img.shields.io/badge/AppVersion-0.1.0-informational?style=flat-square)
 
 A Helm chart for Kubernetes related accounts component
 
@@ -12,6 +12,7 @@ A Helm chart for Kubernetes related accounts component
 | autoscaling.hpa | object | `{"max_replicas":5,"scale_up_stabilization_window_seconds":120}` | Horizontal Pod Autoscaler |
 | autoscaling.hpa.max_replicas | int | `5` | Horizontal Pod Autoscaler - Maximum number of replicas, minimal number is `replicas` value |
 | autoscaling.hpa.scale_up_stabilization_window_seconds | int | `120` | Horizontal Pod Autoscaler - Scale-up stabilization window, seconds (a short spike, e.g. Pod startup, does not trigger scale-up) |
+| callbackAuth | object | `{"enabled":false}` | Enable signed first-party callbacks using the shared Google Secret Manager key. |
 | configMap.auth0_audience | string | `""` | Auth0 audience |
 | configMap.auth0_issuer_url | string | `""` | Auth0 issuer URL |
 | configMap.charge_payments_api_url | string | `""` | Charge Payments API URL |

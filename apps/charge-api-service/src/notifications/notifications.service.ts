@@ -9,6 +9,7 @@ import { Webhook } from '@app/notifications-service/webhooks/interfaces/webhook.
 import { Inject, Injectable } from '@nestjs/common'
 import { ClientProxy } from '@nestjs/microservices'
 import { callMSFunction } from '@app/common/utils/client-proxy'
+import { validateWebhookDestination } from '@app/common/services/webhook-destination'
 
 @Injectable()
 export class NotificationsService {
@@ -17,10 +18,14 @@ export class NotificationsService {
   ) {}
 
   async createWebhook (createWebhookDto: CreateWebhookDto): Promise<Webhook> {
+    await validateWebhookDestination(createWebhookDto.webhookUrl)
     return callMSFunction(this.notificationsClient, 'create_webhook', createWebhookDto)
   }
 
   async updateWebhook (updateWebhookDto: UpdateWebhookDto): Promise<Webhook> {
+    if (updateWebhookDto.webhookUrl !== undefined) {
+      await validateWebhookDestination(updateWebhookDto.webhookUrl)
+    }
     return callMSFunction(this.notificationsClient, 'update_webhook', updateWebhookDto)
   }
 

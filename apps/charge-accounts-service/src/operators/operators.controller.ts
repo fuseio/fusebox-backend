@@ -1,3 +1,4 @@
+import { PaymasterFundCallbackGuard } from '@app/common/guards/webhook-callback.guard'
 import { Body, Controller, Get, Head, Logger, Param, Post, Req, Res, UseGuards } from '@nestjs/common'
 import { User } from '@app/accounts-service/users/user.decorator'
 import { JwtAuthGuard } from '@app/accounts-service/auth/guards/jwt-auth.guard'
@@ -108,6 +109,7 @@ export class OperatorsController {
   /**
    * Handle Webhook Receive And Fund Paymaster
    */
+  @UseGuards(PaymasterFundCallbackGuard)
   @Post('/webhook/fund')
   @ApiOperation({ summary: 'Handle Webhook Receive And Fund Paymaster' })
   @ApiCreatedResponse({ description: 'The webhook event has been successfully handled.' })

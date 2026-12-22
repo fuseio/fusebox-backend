@@ -6,6 +6,7 @@ import { WebhookEvent } from '@app/notifications-service/common/interfaces/webho
 import { ConfigService } from '@nestjs/config'
 import { Webhook } from '@app/notifications-service/webhooks/interfaces/webhook.interface'
 import WebhookSendService from '@app/common/services/webhook-send.service'
+import { UnsafeWebhookDestinationException } from '@app/common/services/webhook-destination'
 
 @Injectable()
 export class BroadcasterService {
@@ -70,14 +71,26 @@ export class BroadcasterService {
 
     for (const webhookEvent of webhookEventsToSendNow) {
       try {
-        const updatedEvent = await this.webhookEventModel.findByIdAndUpdate(
-          webhookEvent._id,
+        // A webhook may have been removed while its events were still queued.
+        if (!webhookEvent.webhook) {
+          await this.webhookEventModel.updateOne(
+            { _id: webhookEvent._id, success: false, numberOfTries: { $lt: MAX_RETRY_ATTEMPTS } },
+            {
+              $set: { numberOfTries: MAX_RETRY_ATTEMPTS },
+              $push: { responses: this.getResponseDetailsWithDate(HttpStatus.GONE, 'Webhook removed') }
+            }
+          )
+          continue
+        }
+
+        const updatedEvent = await this.webhookEventModel.findOneAndUpdate(
+          { _id: webhookEvent._id, success: false, numberOfTries: { $lt: MAX_RETRY_ATTEMPTS } },
           { $inc: { numberOfTries: 1 } },
           { new: true }
         )
 
         if (!updatedEvent) {
-          this.logger.warn(`Webhook event ${webhookEvent._id} no longer exists`)
+          this.logger.warn(`Webhook event ${webhookEvent._id} is no longer pending`)
           continue
         }
 
@@ -98,7 +111,7 @@ export class BroadcasterService {
         let errorStatus: number, errorResponse: string
         if (err instanceof HttpException) {
           errorStatus = err.getStatus()
-          errorResponse = err.getResponse().toString()
+          errorResponse = err instanceof UnsafeWebhookDestinationException ? err.message : err.getResponse().toString()
           if (isNaN(errorStatus)) {
             this.logger.warn(`Webhook ${webhookEvent._id} unable to send an webhook event to its URL:${webhookEvent.webhook.webhookUrl}`)
           } else {
@@ -119,13 +132,16 @@ export class BroadcasterService {
         }
 
         const retryAfter = new Date(this.getNewRetryAfterDate(webhookEvent))
+        const retryUpdate = err instanceof UnsafeWebhookDestinationException
+          ? { retryAfter, numberOfTries: MAX_RETRY_ATTEMPTS }
+          : { retryAfter }
 
         try {
           await this.webhookEventModel.findByIdAndUpdate(
             webhookEvent._id,
             {
               $push: { responses: this.getResponseDetailsWithDate(errorStatus, errorResponse) },
-              $set: { retryAfter }
+              $set: retryUpdate
             }
           )
         } catch (err) {

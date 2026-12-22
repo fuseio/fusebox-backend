@@ -97,3 +97,8 @@ secret:
   - pimlico_api_prd_url
   - pimlico_api_sandbox_url
   - amplitude_api_key
+
+
+# -- Enable signed first-party callbacks using the shared Google Secret Manager key.
+callbackAuth:
+  enabled: false

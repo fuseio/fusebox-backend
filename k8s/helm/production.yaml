@@ -247,7 +247,7 @@ centrifugo:
   maxRatePerEndpoint: 50
 
   # Security - CloudArmor
-  securityPolicy: null
+  securityPolicy: "fusebox-centrifugo-security-policy"
 
 gateway-api:
   enabled: true

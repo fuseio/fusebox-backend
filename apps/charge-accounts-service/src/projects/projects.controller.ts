@@ -6,7 +6,8 @@ import {
   Patch,
   Post,
   Put,
-  UseGuards
+  UseGuards,
+  ValidationPipe
 } from '@nestjs/common'
 import { JwtAuthGuard } from '@app/accounts-service/auth/guards/jwt-auth.guard'
 import { User } from '@app/accounts-service/users/user.decorator'
@@ -31,7 +32,7 @@ export class ProjectsController {
   @Post()
   @ApiOperation({ summary: 'Create a new project.' })
   @ApiCreatedResponse({ description: 'The project has been successfully created.' })
-  create (@Body() createProjectDto: CreateProjectDto) {
+  create (@Body(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true })) createProjectDto: CreateProjectDto) {
     return this.projectsService.create(createProjectDto)
   }
 

@@ -7,6 +7,12 @@ import { CreateSecretDto } from '@app/api-service/api-keys/dto/secret-key.dto'
 export class ApiKeysController {
   constructor (private readonly apiKeysService: ApiKeysService) { }
 
+  @MessagePattern('initialize_project_keys')
+  async initializeProjectKeys (projectId: string) {
+    await this.apiKeysService.initializeProjectKeys(projectId)
+    return true
+  }
+
   /**
    * Creates an API key secret for the given project
    * @param projectId

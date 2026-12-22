@@ -17,6 +17,21 @@ export class ApiKeysService {
     private studioLegacyJwtService: StudioLegacyJwtService
   ) { }
 
+  async initializeProjectKeys (projectId: string): Promise<void> {
+    // Use the server-generated project ID as the key document ID for new projects.
+    // Both initial keys are inserted together; retries cannot create duplicates.
+    await this.apiKeyModel.updateOne(
+      { _id: projectId, projectId },
+      {
+        $setOnInsert: {
+          publicKey: `pk_${await this.generateRandomToken()}`,
+          sandboxKey: `pk_test_${await this.generateRandomToken()}`
+        }
+      },
+      { upsert: true, runValidators: true }
+    )
+  }
+
   async createPublicKey (projectId: string) {
     const projectKeys = await this.apiKeyModel.findOne({
       projectId

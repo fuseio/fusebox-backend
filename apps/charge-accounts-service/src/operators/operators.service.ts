@@ -32,6 +32,7 @@ import erc20Abi from '@app/network-service/common/constants/abi/Erc20.json'
 import { CreateOperatorCheckoutDto } from '@app/accounts-service/operators/dto/create-operator-checkout.dto'
 import { OperatorCheckout } from '@app/accounts-service/operators/interfaces/operator-checkout.interface'
 import { ChargeCheckoutWebhookEvent } from '@app/accounts-service/operators/interfaces/charge-checkout-webhook-event.interface'
+import { applyCheckoutPayment } from './checkout-payment'
 import { ChargeCheckoutBillingCycle, ChargeCheckoutPaymentStatus } from '@app/accounts-service/operators/interfaces/charge-checkout.interface'
 import { differenceInMonths, getDate, getDaysInMonth, startOfMonth } from 'date-fns'
 import { monthsInYear } from 'date-fns/constants'
@@ -897,16 +898,8 @@ export class OperatorsService {
     }
   }
 
-  async findCheckout (sessionId: string) {
-    return this.operatorCheckoutModel.findOne({ sessionId })
-  }
-
   async findLastPaidCheckout (ownerId: string) {
     return this.operatorCheckoutModel.findOne({ ownerId, paymentStatus: ChargeCheckoutPaymentStatus.PAID }).sort({ createdAt: -1 })
-  }
-
-  async updateCheckout (sessionId: string, paymentStatus: string) {
-    return this.operatorCheckoutModel.updateOne({ sessionId }, { paymentStatus })
   }
 
   async checkout (auth0Id: string, createOperatorCheckoutDto: CreateOperatorCheckoutDto) {
@@ -978,17 +971,7 @@ export class OperatorsService {
   }
 
   async handleCheckoutWebhook (webhookEvent: ChargeCheckoutWebhookEvent) {
-    const checkout = await this.findCheckout(webhookEvent.sessionId)
-    if (!checkout) {
-      throw new HttpException('Checkout not found', HttpStatus.NOT_FOUND)
-    }
-
-    const isPaid = webhookEvent.paymentStatus === ChargeCheckoutPaymentStatus.PAID
-    if (isPaid) {
-      await this.updateIsActivatedByOwnerId(checkout.ownerId, true)
-    }
-
-    await this.updateCheckout(webhookEvent.sessionId, webhookEvent.paymentStatus)
+    await applyCheckoutPayment(webhookEvent, this.operatorCheckoutModel, this.operatorWalletModel, this.configService)
   }
 
   async processMonthlyBilling () {

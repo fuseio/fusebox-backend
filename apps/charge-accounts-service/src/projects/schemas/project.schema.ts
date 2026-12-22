@@ -8,7 +8,8 @@ export const ProjectSchema = new mongoose.Schema(
       required: true
     },
     name: { type: String, required: true },
-    description: { type: String, required: true }
+    description: { type: String, required: true },
+    initialKeysPending: { type: Boolean, select: false }
   },
   {
     timestamps: true

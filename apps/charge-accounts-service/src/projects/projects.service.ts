@@ -22,12 +22,26 @@ export class ProjectsService {
   ) { }
 
   async create (createProjectDto: CreateProjectDto): Promise<Project> {
-    const createdProject = new this.projectModel(createProjectDto)
-    const projectId = createdProject._id
-    await callMSFunction(this.apiClient, 'create_public', projectId)
-    await callMSFunction(this.apiClient, 'create_sandbox_key', projectId)
+    const createdProject = await this.projectModel.create({
+      ownerId: createProjectDto.ownerId,
+      name: createProjectDto.name,
+      description: createProjectDto.description,
+      initialKeysPending: true
+    })
+    await this.initializePendingKeys(createdProject._id.toString())
+    return this.projectModel.findById(createdProject._id)
+  }
 
-    return createdProject.save()
+  // A transport failure can occur after the API service has committed the keys.
+  // Retain the saved project and retry initialization on its next key operation.
+  private async initializePendingKeys (projectId: string): Promise<void> {
+    const project = await this.projectModel.findById(projectId).select('+initialKeysPending')
+    if (!project?.initialKeysPending) return
+
+    await callMSFunction(this.apiClient, 'initialize_project_keys', projectId.toString())
+    await this.projectModel.updateOne({ _id: projectId, initialKeysPending: true }, {
+      $unset: { initialKeysPending: 1 }
+    })
   }
 
   async findOne (id: string): Promise<Project> {
@@ -47,12 +61,14 @@ export class ProjectsService {
     id: string,
     updateProjectDto: UpdateProjectDto
   ): Promise<Project> {
-    return this.projectModel.findByIdAndUpdate(id, updateProjectDto, {
+    const { name, description } = updateProjectDto
+    return this.projectModel.findByIdAndUpdate(id, { name, description }, {
       new: true
     })
   }
 
   async createSecret (createSecretDto: CreateSecretDto) {
+    await this.initializePendingKeys(createSecretDto.projectId)
     const secret = await callMSFunction(this.apiClient, 'create_secret', createSecretDto)
     // if (secret) {
     //   callMSFunction(this.relayClient, 'create_account', projectId)
@@ -61,6 +77,7 @@ export class ProjectsService {
   }
 
   async createSandboxKey (projectId: string) {
+    await this.initializePendingKeys(projectId)
     const sandboxKey = await callMSFunction(this.apiClient, 'create_sandbox_key', projectId)
     return sandboxKey
   }
@@ -72,10 +89,12 @@ export class ProjectsService {
   }
 
   async getSandboxKey (projectId: string) {
+    await this.initializePendingKeys(projectId)
     return callMSFunction(this.apiClient, 'get_sandbox_key', projectId)
   }
 
   async checkIfSecretExists (projectId: string) {
+    await this.initializePendingKeys(projectId)
     const apiKeysInfo = await callMSFunction(this.apiClient, 'get_api_keys_info', projectId)
 
     if (apiKeysInfo?.secretLastFourChars) {
@@ -85,14 +104,17 @@ export class ProjectsService {
   }
 
   async getApiKeysInfo (projectId: string) {
+    await this.initializePendingKeys(projectId)
     return callMSFunction(this.apiClient, 'get_api_keys_info', projectId)
   }
 
   async updateSecret (projectId: string) {
+    await this.initializePendingKeys(projectId)
     return callMSFunction(this.apiClient, 'update_secret', projectId)
   }
 
   async getPublic (projectId: string) {
+    await this.initializePendingKeys(projectId)
     return callMSFunction(this.apiClient, 'get_public', projectId)
   }
 }

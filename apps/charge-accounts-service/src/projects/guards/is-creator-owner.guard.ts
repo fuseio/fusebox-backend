@@ -9,9 +9,10 @@ export class IsCreatorOwnerGuard implements CanActivate {
     const request = context.switchToHttp().getRequest()
     const ownerId = request.body?.ownerId
     const auth0Id = request?.user?.sub
+    if (!auth0Id || typeof ownerId !== 'string' || !/^[a-f0-9]{24}$/i.test(ownerId)) return false
     const userById = await this.usersService.findOne(ownerId)
 
-    if (!auth0Id || !userById || auth0Id !== userById.auth0Id) return false
+    if (!userById || auth0Id !== userById.auth0Id) return false
 
     return true
   }
